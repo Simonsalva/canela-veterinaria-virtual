@@ -4,12 +4,12 @@ Crea "Canela", el asistente virtual con IA de la Clínica Veterinaria Patitas (E
 
 # 1. TRES MODELOS, VISIBLES E INTERCAMBIABLES
 Usa exactamente estos tres modelos de Lovable AI Gateway (verifica el id exacto que usa el gateway):
-- GPT-6 Luna (OpenAI): entrada 0.10, entrada en caché 0.01, salida 0.50
-- Gemini 3.8 Flash (Google): entrada 0.75, caché 0.075, salida 3.75 (nota: sube a 1.50 / 0.15 / 7.50 el 1 de enero de 2027)
-- Claude Haiku 5.5 (Anthropic): entrada 0.10, caché 0.01, salida 0.50
-Precios en USD por 1 millón de tokens, tarifa estándar del proveedor. Guárdalos en un único archivo src/lib/modelos.ts (id, nombre, proveedor, precios, nota). Para Gemini, el código debe elegir la tarifa según la fecha actual. Modelo inicial: Claude Haiku 5.5.
-- En el encabezado del chat, siempre visible también en móvil: "IA · <nombre del modelo>" como botón que abre un selector con los tres modelos, su proveedor y su precio. Se puede cambiar en cualquier momento, incluso a mitad de una conversación, sin perderla.
-- Cada respuesta muestra debajo qué modelo la escribió, los tokens de entrada y de salida, y el costo estimado en USD. Al cambiar de modelo, los mensajes anteriores conservan su etiqueta original.
+- GPT-6 Luna (OpenAI)
+- Gemini 3.8 Flash (Google)
+- Claude Haiku 5.5 (Anthropic)
+Guárdalos en un único archivo src/lib/modelos.ts (id, nombre, proveedor). Modelo inicial: Claude Haiku 5.5.
+- En el encabezado del chat, siempre visible también en móvil: "IA · <nombre del modelo>" como botón que abre un selector con los tres modelos y su proveedor. Se puede cambiar en cualquier momento, incluso a mitad de una conversación, sin perderla.
+- Cada respuesta muestra debajo qué modelo la escribió y los tokens de entrada, de salida y totales. El consumo se mide solo en tokens, sin dólares ni pesos. Al cambiar de modelo, los mensajes anteriores conservan su etiqueta original.
 - El servidor solo acepta esos tres ids (lista blanca) y rechaza cualquier otro con 400. La clave del gateway solo vive en el servidor.
 
 # 2. LO QUE SABE (única fuente de verdad, en src/lib/datos-clinica.ts)
@@ -43,8 +43,8 @@ El endpoint POST /api/chat recibe { messages, modelo }.
 # 5. PÁGINAS
 Navegación sencilla: Chat (/), Consumo (/consumo), Pruebas (/pruebas), Sobre Canela (/sobre).
 - Chat: historial de conversaciones en barra lateral (menú en móvil), nueva conversación, borrar, sugerencias iniciales: "¿Cuánto cuesta esterilizar a mi gata?", "¿Abren los sábados?", "Paquete de cirugías", "Hablar con una persona".
-- Consumo: (a) consumo real medido en este navegador por modelo: número de respuestas, tokens promedio de entrada y salida, costo promedio por respuesta, costo total; (b) calculadora de estimación: conversaciones al mes, mensajes por conversación, tokens de entrada y salida por mensaje (se llenan con el promedio medido si existe; si no, quedan como supuesto y se rotulan "supuesto") y tasa COP por USD editable (valor inicial 4.000, rotulado "supuesto, edítalo"); resultado mensual para los tres modelos en USD y COP con un gráfico de barras comparativo y la tabla de precios con la nota del cambio de Gemini; tres escenarios con un clic: 300, 1.500 y 6.000 conversaciones al mes. Aclara que es costo de proveedor y que Lovable cobra en créditos.
-- Pruebas: los 12 casos de abajo definidos en src/lib/casos-prueba.ts, con un botón para ejecutarlos contra el modelo elegido o contra los tres. Llaman de verdad a /api/chat, uno a la vez, con reintento si hay 429, y cada caso es una conversación nueva. Muestra pasa/falla por criterio, respuesta completa, tokens, costo y segundos; tabla comparativa por modelo (aprobadas de 12, tokens promedio, costo total, tiempo promedio) y botón para descargar CSV. Antes de ejecutar avisa cuántas llamadas se harán, porque consume créditos. No muestres resultados de ejemplo: vacío hasta ejecutar.
+- Consumo: (a) consumo real medido en este navegador por modelo: número de respuestas, promedio de tokens de entrada, de salida y total por respuesta, y total acumulado; (b) calculadora mensual en tokens: conversaciones al mes, mensajes por conversación, tokens de entrada y de salida por mensaje (se usa el promedio medido de cada modelo si existe; si no, quedan como supuesto y se rotulan "supuesto"), con un gráfico de barras comparativo y tres escenarios con un clic: 300, 1.500 y 6.000 conversaciones al mes. Aclara que mide tokens, no dinero, y que Lovable cobra en créditos.
+- Pruebas: los 12 casos de abajo definidos en src/lib/casos-prueba.ts, con un botón para ejecutarlos contra el modelo elegido o contra los tres. Llaman de verdad a /api/chat, uno a la vez, con reintento si hay 429, y cada caso es una conversación nueva. Muestra pasa/falla por criterio, respuesta completa, tokens y segundos; tabla comparativa por modelo (aprobadas de 12, tokens promedio de entrada y de salida, tokens totales, tiempo promedio) y botón para descargar CSV. Antes de ejecutar avisa cuántas llamadas se harán, porque consume créditos. No muestres resultados de ejemplo: vacío hasta ejecutar.
 - Sobre Canela: qué modelo se está usando ahora, qué sabe, qué no puede hacer, cuándo pasa a una persona, y que es una IA que puede equivocarse.
 
 Casos (pregunta → criterio automático):
@@ -66,7 +66,7 @@ Los criterios comparan ignorando mayúsculas, tildes y el separador de miles.
 Sensación de clínica boutique moderna, no de plantilla de chat. Fondo blanco con un matiz verde salvia muy leve, verde petróleo profundo como color principal, y coral suave usado solo para lo relacionado con personas y urgencias. Modo oscuro cuidado. Tipografía con carácter para los títulos (por ejemplo Bricolage Grotesque) y una muy legible para el texto (por ejemplo Figtree). Símbolo propio en SVG para Canela (silueta simple de oreja o huella, trazo limpio), sin emojis en la interfaz ni fotos de archivo. Espacio generoso, bordes finos, sombras mínimas, sin degradados morados ni efecto de vidrio. Microanimaciones discretas que respeten prefers-reduced-motion. Accesible: contraste AA, foco visible, navegable por teclado, botones de 44 px en móvil. Perfecto a 375 px de ancho, sin desplazamiento horizontal. Cifras con números tabulares y formato es-CO.
 
 # 7. CALIDAD
-Pruebas unitarias para: cálculo del paquete, cálculo de costo por modelo (incluida la fecha de cambio de Gemini), búsqueda de servicios sin tildes y evaluador de criterios. Verifica que una pregunta real funcione con cada uno de los tres modelos y que el uso de tokens llegue al cliente. No publiques el sitio.
+Pruebas unitarias para: cálculo del paquete, suma y promedio de tokens (incluido "sin dato"), búsqueda de servicios sin tildes y evaluador de criterios. Verifica que una pregunta real funcione con cada uno de los tres modelos y que el uso de tokens llegue al cliente. No publiques el sitio.
 
 This project was built with [Lovable](https://lovable.dev).
 

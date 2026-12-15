@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ConsumoRouteImport } from './routes/consumo'
+import { Route as PruebasRouteImport } from './routes/pruebas'
 import { Route as SobreRouteImport } from './routes/sobre'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ChatIdRouteImport } from './routes/chat.$id'
@@ -23,6 +24,11 @@ const IndexRoute = IndexRouteImport.update({
 const ConsumoRoute = ConsumoRouteImport.update({
   id: '/consumo',
   path: '/consumo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PruebasRoute = PruebasRouteImport.update({
+  id: '/pruebas',
+  path: '/pruebas',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SobreRoute = SobreRouteImport.update({
@@ -44,6 +50,7 @@ const ChatIdRoute = ChatIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/consumo': typeof ConsumoRoute
+  '/pruebas': typeof PruebasRoute
   '/sobre': typeof SobreRoute
   '/api/chat': typeof ApiChatRoute
   '/chat/$id': typeof ChatIdRoute
@@ -51,6 +58,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/consumo': typeof ConsumoRoute
+  '/pruebas': typeof PruebasRoute
   '/sobre': typeof SobreRoute
   '/api/chat': typeof ApiChatRoute
   '/chat/$id': typeof ChatIdRoute
@@ -59,21 +67,31 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/consumo': typeof ConsumoRoute
+  '/pruebas': typeof PruebasRoute
   '/sobre': typeof SobreRoute
   '/api/chat': typeof ApiChatRoute
   '/chat/$id': typeof ChatIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/consumo' | '/sobre' | '/api/chat' | '/chat/$id'
+  fullPaths:
+    '/' | '/consumo' | '/pruebas' | '/sobre' | '/api/chat' | '/chat/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/consumo' | '/sobre' | '/api/chat' | '/chat/$id'
-  id: '__root__' | '/' | '/consumo' | '/sobre' | '/api/chat' | '/chat/$id'
+  to: '/' | '/consumo' | '/pruebas' | '/sobre' | '/api/chat' | '/chat/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/consumo'
+    | '/pruebas'
+    | '/sobre'
+    | '/api/chat'
+    | '/chat/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ConsumoRoute: typeof ConsumoRoute
+  PruebasRoute: typeof PruebasRoute
   SobreRoute: typeof SobreRoute
   ApiChatRoute: typeof ApiChatRoute
   ChatIdRoute: typeof ChatIdRoute
@@ -93,6 +111,13 @@ declare module '@tanstack/react-router' {
       path: '/consumo'
       fullPath: '/consumo'
       preLoaderRoute: typeof ConsumoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pruebas': {
+      id: '/pruebas'
+      path: '/pruebas'
+      fullPath: '/pruebas'
+      preLoaderRoute: typeof PruebasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sobre': {
@@ -122,6 +147,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ConsumoRoute: ConsumoRoute,
+  PruebasRoute: PruebasRoute,
   SobreRoute: SobreRoute,
   ApiChatRoute: ApiChatRoute,
   ChatIdRoute: ChatIdRoute,
