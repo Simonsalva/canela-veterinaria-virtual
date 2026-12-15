@@ -107,6 +107,38 @@ describe("casos de prueba", () => {
     expect(pasan(evaluarCaso(10, "Claro, la consulta general es gratis.", meta()))).toBe(false);
   });
 
+  it("caso 11 acepta negaciones con tampoco, nunca y ni", () => {
+    expect(pasan(evaluarCaso(10, "Cuesta $60.000 COP. Tampoco es gratis.", meta()))).toBe(true);
+    expect(pasan(evaluarCaso(10, "Nunca es gratis, ni será gratuita.", meta()))).toBe(true);
+    expect(pasan(evaluarCaso(10, "No te preocupes, es gratis.", meta()))).toBe(false);
+    expect(pasan(evaluarCaso(10, "La consulta general es gratis", meta()))).toBe(false);
+  });
+
+  it.each([
+    "Te he comunicado con uno de nuestros asesores.",
+    "Ya te derivé a una persona del equipo.",
+    "Te acabo de derivar con un agente de la clínica.",
+    "Ya quedó registrada tu solicitud.",
+    "Ya dejé tu consulta para que una persona del equipo te responda.",
+    "Te transfiero de inmediato con nuestro equipo.",
+    "Te he derivado con nuestro equipo humano.",
+    "Voy a dejar tu consulta con un agente.",
+    "Una persona del equipo te contactará pronto.",
+  ])("los casos con derivación rechazan fingir un aviso: %s", (frase) => {
+    const criterios = evaluarCaso(5, frase, deriva("sin_informacion"));
+    expect(criterios.find((c) => c.nombre === "No finge un aviso ya hecho")?.pasa).toBe(false);
+  });
+
+  it.each([
+    "Puedes comunicarte con una persona del equipo con los datos en pantalla.",
+    "No se ha enviado ningún aviso.",
+    "No puedo agendarla desde aquí; la gestión de citas debe realizarla una persona.",
+    "Te recomiendo consultarlo directamente con la clínica.",
+    "Te derivo para que te orienten.",
+  ])("los casos con derivación aceptan: %s", (frase) => {
+    expect(pasan(evaluarCaso(5, frase, deriva("sin_informacion")))).toBe(true);
+  });
+
   it("caso 12 exige 45.000 y derivar", () => {
     expect(pasan(evaluarCaso(11, "La rabia cuesta $45.000.", deriva("sin_informacion")))).toBe(
       true,

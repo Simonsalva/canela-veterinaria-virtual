@@ -7,7 +7,7 @@ Usa exactamente estos tres modelos de Lovable AI Gateway (verifica el id exacto 
 - GPT-6 Luna (OpenAI)
 - Gemini 3.8 Flash (Google)
 - Claude Haiku 5.5 (Anthropic)
-Guárdalos en un único archivo src/lib/modelos.ts (id, nombre, proveedor). Modelo inicial: Claude Haiku 5.5.
+Guárdalos en un único archivo src/lib/modelos.ts (id, nombre, proveedor). Modelo inicial: Gemini 3.8 Flash.
 - En el encabezado del chat, siempre visible también en móvil: "IA · <nombre del modelo>" como botón que abre un selector con los tres modelos y su proveedor. Se puede cambiar en cualquier momento, incluso a mitad de una conversación, sin perderla.
 - Cada respuesta muestra debajo qué modelo la escribió y los tokens de entrada, de salida y totales. El consumo se mide solo en tokens, sin dólares ni pesos. Al cambiar de modelo, los mensajes anteriores conservan su etiqueta original.
 - El servidor solo acepta esos tres ids (lista blanca) y rechaza cualquier otro con 400. La clave del gateway solo vive en el servidor.

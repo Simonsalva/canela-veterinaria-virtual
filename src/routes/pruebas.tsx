@@ -28,6 +28,7 @@ interface Resultado {
   criterios: Criterio[];
   segundos: number;
   error: string | null;
+  codigo: number | null;
 }
 
 const BOM = String.fromCharCode(0xfeff);
@@ -71,6 +72,7 @@ function construirCsv(resultados: Resultado[]) {
     "tokens_total",
     "segundos",
     "error",
+    "codigo_error",
     "respuesta",
   ];
   const filas = resultados.map((r) => {
@@ -86,6 +88,7 @@ function construirCsv(resultados: Resultado[]) {
       uso?.total ?? null,
       r.segundos.toFixed(1),
       r.error,
+      r.codigo,
       r.respuesta,
     ]
       .map(celdaCsv)
@@ -153,6 +156,7 @@ function Pruebas() {
           criterios: evaluarCaso(caso, text, metadata),
           segundos: (performance.now() - inicio) / 1000,
           error: null,
+          codigo: null,
         };
       } catch (e) {
         if (esCancelacion(e)) throw e;
@@ -174,6 +178,7 @@ function Pruebas() {
           criterios: [],
           segundos: (performance.now() - inicio) / 1000,
           error: e instanceof Error ? e.message : "Error desconocido.",
+          codigo: e instanceof ChatError ? e.status : null,
         };
       }
     }
@@ -364,7 +369,11 @@ function Pruebas() {
                     {casosPrueba[r.caso]?.pregunta}
                   </span>
                 </summary>
-                {r.error !== null && <p className="fail">Error: {r.error}</p>}
+                {r.error !== null && (
+                  <p className="fail">
+                    Error{r.codigo !== null && ` ${r.codigo}`}: {r.error}
+                  </p>
+                )}
                 <div className="test-criteria">
                   {r.criterios.map((c) => (
                     <span key={c.nombre}>

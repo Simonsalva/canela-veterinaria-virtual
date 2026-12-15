@@ -6,7 +6,7 @@ export const modelos = [
 
 export type ModeloId = (typeof modelos)[number]["id"];
 
-export const modeloInicial: ModeloId = "anthropic/claude-haiku-5-5";
+export const modeloInicial: ModeloId = "google/gemini-3.8-flash";
 
 export const esModelo = (id: unknown): id is ModeloId => modelos.some((m) => m.id === id);
 
