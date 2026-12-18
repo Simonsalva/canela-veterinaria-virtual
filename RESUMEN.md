@@ -1,6 +1,6 @@
 # Resumen de funciones y decisiones · Canela
 
-Canela es la asistente virtual con IA de la Clínica Veterinaria Patitas (Envigado). La clínica es ficticia, la hice para el trayecto de IA de Riwi. Primero maqueté la interfaz en HTML (carpeta `maquetado/`) y después la construí en Lovable.
+Canela es la asistente virtual con IA de la Clínica Veterinaria Patitas (Envigado). La clínica es ficticia, la hice para el trayecto de IA de Riwi. La construí en Lovable.
 
 ## Qué hace
 

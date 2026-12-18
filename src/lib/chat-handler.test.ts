@@ -77,3 +77,24 @@ describe("POST /api/chat", () => {
     expect((historiales[0] as { content: string }[]).at(-1)?.content).toBe("último");
   });
 });
+
+describe("datos privados", () => {
+  it("el modelo recibe la pregunta con el celular y el correo ocultos", async () => {
+    const historiales: { content: string }[][] = [];
+    const ejecutar = vi.fn(async (_modelo, historial: { content: string }[]) => {
+      historiales.push(historial);
+    });
+    await (
+      await responderChat(
+        peticion({
+          modelo: "google/gemini-3.8-flash",
+          messages: [mensaje("user", "Soy Ana, 3001234567, ana@correo.com. ¿Abren el sábado?")],
+        }),
+        ejecutar,
+      )
+    ).text();
+    expect(historiales[0]?.[0]?.content).toBe(
+      "Soy Ana, [celular oculto], [correo oculto]. ¿Abren el sábado?",
+    );
+  });
+});

@@ -2,13 +2,13 @@
 
 Chatbot con IA para la Clínica Veterinaria Patitas (Envigado). La clínica es ficticia, es mi entregable del trayecto de IA en Riwi.
 
-- **Chatbot publicado:** pendiente
+- **Chatbot publicado:** https://canela-veterinaria-virtual.lovable.app
 - **Hecho en:** Lovable (TanStack Start + React)
 - **IA:** OpenRouter, con tres modelos para escoger (GPT-6 Luna, Gemini 3.8 Flash y Claude Haiku 5.5)
 
 ## Qué hay en este repo
 
-- `maquetado/` → la interfaz que maqueté en HTML antes de usar Lovable.
+- `USO-RESPONSABLE.md` → mis decisiones de uso responsable: dato privado, respuesta sesgada y recomendación de alto impacto.
 - `RESUMEN.md` → funciones y decisiones: varios usuarios, aviso de IA y cómo evito que invente datos.
 - `src/lib/canela.server.ts` → la conexión con OpenRouter y las herramientas de Canela.
 - `src/lib/datos-clinica.ts` → los únicos datos que Canela puede usar (precios, horarios, políticas).

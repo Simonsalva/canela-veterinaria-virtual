@@ -2,6 +2,7 @@ import { z } from "zod";
 import { ejecutarChat } from "./canela.server";
 import type { Evento } from "./chat-types";
 import { esModelo, type ModeloId } from "./modelos";
+import { ocultarDatosPrivados } from "./privacidad";
 
 export const MAX_CARACTERES = 500;
 export const MAX_MENSAJES = 10;
@@ -44,6 +45,11 @@ export async function responderChat(
     return rechazo(`Cada consulta admite máximo ${MAX_CARACTERES} caracteres.`);
   }
 
+  // Lo que el cliente escribe pasa por el filtro de datos privados antes de ir al modelo.
+  const historialSeguro = historial.map((m) =>
+    m.role === "user" ? { ...m, content: ocultarDatosPrivados(m.content) } : m,
+  );
+
   const encoder = new TextEncoder();
   const stream = new ReadableStream({
     start(controller) {
@@ -54,7 +60,7 @@ export async function responderChat(
           // El cliente cerró la conexión; la generación sigue hasta terminar.
         }
       };
-      void ejecutar(modelo, historial, emitir).finally(() => {
+      void ejecutar(modelo, historialSeguro, emitir).finally(() => {
         try {
           controller.close();
         } catch {
