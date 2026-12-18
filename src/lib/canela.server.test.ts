@@ -1,21 +1,14 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Evento } from "./chat-types";
+import { ejecutarChat } from "./canela.server";
 
-const pasos: unknown[][] = [];
+// Cada paso es lo que "responde" OpenRouter en una vuelta: una lista de trozos o un error HTTP.
+const pasos: (unknown[] | { status: number; cuerpo: string })[] = [];
 
-vi.mock("@lovable.dev/ai-gateway", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@lovable.dev/ai-gateway")>()),
-  streamChatCompletion: vi.fn(async () => {
-    const eventos = pasos.shift() ?? [];
-    if (eventos[0] instanceof Error) throw eventos[0];
-    return (async function* () {
-      yield* eventos;
-    })();
-  }),
-}));
-
-const { ejecutarChat } = await import("./canela.server");
-const { PaymentRequiredError } = await import("@lovable.dev/ai-gateway");
+function respuestaSSE(trozos: unknown[]) {
+  const texto = trozos.map((t) => `data: ${JSON.stringify(t)}\n\n`).join("") + "data: [DONE]\n\n";
+  return new Response(texto, { status: 200, headers: { "Content-Type": "text/event-stream" } });
+}
 
 const GEMINI = "google/gemini-3.8-flash";
 const uso = { usage: { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 } };
@@ -37,7 +30,20 @@ const textoFinal = (eventos: Evento[]) =>
 
 beforeEach(() => {
   pasos.length = 0;
+  process.env["OPENROUTER_API_KEY"] = "clave-de-prueba";
   vi.spyOn(console, "error").mockImplementation(() => {});
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => {
+      const paso = pasos.shift() ?? [];
+      if (Array.isArray(paso)) return respuestaSSE(paso);
+      return new Response(paso.cuerpo, { status: paso.status });
+    }),
+  );
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
 });
 
 describe("ejecutarChat", () => {
@@ -58,10 +64,19 @@ describe("ejecutarChat", () => {
     expect(textoFinal(await correr())).toBe("Abrimos hasta la 1:00 p. m.");
   });
 
+  it("manda la petición a OpenRouter con la clave y el modelo", async () => {
+    pasos.push([texto("Hola"), uso]);
+    await correr();
+    const [url, opciones] = vi.mocked(fetch).mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("https://openrouter.ai/api/v1/chat/completions");
+    expect((opciones.headers as Record<string, string>)["Authorization"]).toBe(
+      "Bearer clave-de-prueba",
+    );
+    expect(JSON.parse(opciones.body as string)).toMatchObject({ model: GEMINI, stream: true });
+  });
+
   it("emite el código de estado del error y no filtra detalles internos", async () => {
-    pasos.push([
-      new PaymentRequiredError("detalle interno del proveedor", { httpStatus: 402 } as never),
-    ]);
+    pasos.push({ status: 402, cuerpo: "detalle interno del proveedor" });
     const eventos = await correr();
     const error = eventos.find((e) => e.type === "error");
     expect(error).toMatchObject({ type: "error", status: 402 });
@@ -69,8 +84,8 @@ describe("ejecutarChat", () => {
     expect(console.error).toHaveBeenCalled();
   });
 
-  it("usa 500 si el error no es del gateway", async () => {
-    pasos.push([new Error("falló")]);
+  it("usa 500 si falta la clave", async () => {
+    delete process.env["OPENROUTER_API_KEY"];
     const eventos = await correr();
     expect(eventos.find((e) => e.type === "error")).toMatchObject({ status: 500 });
   });

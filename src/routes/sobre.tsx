@@ -99,7 +99,7 @@ function Sobre() {
         <p className="small-muted">
           No necesitas cuenta. El historial, el modelo y el consumo se guardan solo en este
           navegador; borrar los datos del navegador los elimina. Las últimas 10 intervenciones se
-          envían a Lovable AI para responder. Evita compartir datos personales o historias clínicas.
+          envían a OpenRouter para responder. Evita compartir datos personales o historias clínicas.
           Canela es una IA y puede equivocarse: revisa las fuentes y consulta a un profesional.
         </p>
       </section>

@@ -206,7 +206,7 @@ function Consumo() {
           </table>
         </div>
         <p className="small-muted">
-          Esta página mide tokens, no dinero. Lovable cobra el uso de IA en créditos, y esa cuenta
+          Esta página mide tokens, no dinero. OpenRouter cobra el uso de IA en dólares, y esa cuenta
           no se calcula aquí.
         </p>
       </section>

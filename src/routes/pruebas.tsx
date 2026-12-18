@@ -208,7 +208,7 @@ function Pruebas() {
       if (esCancelacion(e)) {
         setEstado(`Cancelado después de ${hechas} de ${llamadas} llamadas.`);
       } else {
-        setAlerta("Se agotaron los créditos de IA (402). Las pruebas se detuvieron.");
+        setAlerta("Se agotó el saldo de IA (402). Las pruebas se detuvieron.");
         setEstado(`Detenido después de ${hechas} de ${llamadas} llamadas.`);
       }
     } finally {
@@ -274,10 +274,10 @@ function Pruebas() {
         {confirmando && (
           <div className="test-result" role="alertdialog" aria-label="Confirmar ejecución">
             <p>
-              Se harán <strong>{numero(llamadas)} llamadas reales</strong> a Lovable AI (
+              Se harán <strong>{numero(llamadas)} llamadas reales</strong> a OpenRouter (
               {seleccionados.map((id) => obtenerModelo(id).nombre).join(", ")}). Cada una consume
-              créditos del proyecto. Se detienen si los créditos se agotan y puedes cancelar en
-              cualquier momento.
+              saldo de OpenRouter. Se detienen si el saldo se agota y puedes cancelar en cualquier
+              momento.
             </p>
             <div className="page-actions">
               <button className="primary-button" onClick={() => void ejecutar()}>
