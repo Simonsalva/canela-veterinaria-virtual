@@ -8,6 +8,7 @@ Chatbot con IA para la Clínica Veterinaria Patitas (Envigado). La clínica es f
 
 ## Qué hay en este repo
 
+- `maquetado/` → la interfaz de asistente que maqueté en HTML y CSS antes de usar Lovable (Aurora, un asistente para una biblioteca). Se abre con `maquetado/index.html`.
 - `USO-RESPONSABLE.md` → mis decisiones de uso responsable: dato privado, respuesta sesgada y recomendación de alto impacto.
 - `RESUMEN.md` → funciones y decisiones: varios usuarios, aviso de IA y cómo evito que invente datos.
 - `src/lib/canela.server.ts` → la conexión con OpenRouter y las herramientas de Canela.
